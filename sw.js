@@ -1,5 +1,5 @@
 // Offline-Speicher für Prisma. Bei Änderungen am Spiel VERSION erhöhen.
-const VERSION = 'prisma-v1';
+const VERSION = 'prisma-v2';
 const SHELL = [
   './',
   'index.html',
