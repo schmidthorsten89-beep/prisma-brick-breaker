@@ -67,7 +67,7 @@ canvas{display:block;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 20px 
 </main>
 <script>
 {
-const W=360,H=600,COLS=11,BW=(W-16)/COLS,BH=17,TOP=54,PY=H-46,PH=12,R=5,STEP=1/120,MAXS=540;
+const W=360,H=600,COLS=11,BW=(W-16)/COLS,BH=17,TOP=54,PY=H-118,PH=12,ZT=H-90,R=5,STEP=1/120,MAXS=540;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),main=$('main');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -295,8 +295,18 @@ function buildBg(){
   b.stroke();
   let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   for(let i=0;i<80;i++){b.fillStyle=`rgba(255,255,255,${.15+rnd()*.6})`;const z=rnd()<.15?2:1.2;b.fillRect(rnd()*W,rnd()*H,z,z)}
-  g=b.createLinearGradient(0,H-70,0,H);g.addColorStop(0,'rgba(255,61,127,0)');g.addColorStop(1,'rgba(255,61,127,.28)');
-  b.fillStyle=g;b.fillRect(0,H-70,W,70);
+  // Wischzone unter dem Paddle
+  g=b.createLinearGradient(0,ZT,0,H);g.addColorStop(0,'rgba(61,200,255,.10)');g.addColorStop(1,'rgba(255,61,127,.22)');
+  b.fillStyle=g;b.fillRect(0,ZT,W,H-ZT);
+  b.strokeStyle='rgba(61,200,255,.35)';b.lineWidth=1;b.setLineDash([6,6]);
+  b.beginPath();b.moveTo(0,ZT+.5);b.lineTo(W,ZT+.5);b.stroke();b.setLineDash([]);
+  // Griff mit Pfeilen nach links und rechts
+  const cy=ZT+26;b.strokeStyle='rgba(205,210,245,.5)';b.lineWidth=2.5;b.lineCap='round';b.lineJoin='round';
+  b.beginPath();
+  b.moveTo(W/2-58,cy-8);b.lineTo(W/2-68,cy);b.lineTo(W/2-58,cy+8);
+  b.moveTo(W/2+58,cy-8);b.lineTo(W/2+68,cy);b.lineTo(W/2+58,cy+8);
+  for(const dx of[-24,-12,0,12,24]){b.moveTo(W/2+dx,cy-7);b.lineTo(W/2+dx,cy+7)}
+  b.stroke();
 }
 function rr(x,y,w,h,r){
   ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
@@ -359,11 +369,11 @@ function draw(){
   // aktive Effekte
   let ex=8;
   for(const k of['W','L','K'])if(fx[k]>0){
-    ctx.fillStyle=PW[k].c;ctx.globalAlpha=.9;rr(ex,H-22,84,16,8);ctx.fill();ctx.globalAlpha=1;
-    txt(`${PW[k].n} ${Math.ceil(fx[k])}s`,ex+42,H-13.5,11,'#070a24');ex+=90;
+    ctx.fillStyle=PW[k].c;ctx.globalAlpha=.9;rr(ex,8,84,16,8);ctx.fill();ctx.globalAlpha=1;
+    txt(`${PW[k].n} ${Math.ceil(fx[k])}s`,ex+42,16.5,11,'#070a24');ex+=90;
   }
 
-  if(st==='play'&&balls.some(b=>b.stuck)&&stuckT<=0)txt('Loslassen oder tippen zum Abschießen',W/2,PY-56,13,'#cdd2f5',.85);
+  if(st==='play'&&balls.some(b=>b.stuck)&&stuckT<=0)txt('Hier unten wischen, loslassen zum Abschießen',W/2,ZT+52,13,'#cdd2f5',.9);
   if(bannerT>0&&st==='play'){
     const a=Math.min(1,bannerT*1.5);
     txt(`Level ${lvl+1}`,W/2,H*.6-14,30,'#fff',a);
